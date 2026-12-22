@@ -1,5 +1,5 @@
 export * from './data/questionnaireDataApi'
-export * from './display/QuestionnaireDisplay'
-export * from './entry/QuestionnaireEntry'
+export { default as QuestionnaireDisplay } from './display/QuestionnaireDisplay'
+export { default as QuestionnaireEntry } from './entry/QuestionnaireEntry'
 export * from './shapes/questionnaireShape'
 export * from './shapes/questionnaireLdo'
