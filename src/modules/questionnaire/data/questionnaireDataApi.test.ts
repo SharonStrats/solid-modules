@@ -19,7 +19,14 @@ describe('questionnaire data API', () => {
       store.removeStatements(deleted)
       inserted.forEach(statement => store.add(statement.subject, statement.predicate, statement.object, statement.why))
     })
-    Object.defineProperty(store, 'fetcher', { value: { load: vi.fn().mockResolvedValue(undefined) } })
+    Object.defineProperty(store, 'fetcher', {
+      value: {
+        load: vi.fn().mockResolvedValue(undefined),
+        webOperation: vi.fn().mockResolvedValue({
+          responseText: '@prefix schema: <https://schema.org/> . <https://pod.example/quiz/index.ttl#this> schema:name "Before" .'
+        })
+      }
+    })
     Object.defineProperty(store, 'updater', { value: { update } })
 
     const api = createQuestionnaireDataApi(store as unknown as LiveStore)
@@ -43,15 +50,18 @@ describe('questionnaire data API', () => {
       store.removeStatements(deleted)
       inserted.forEach(statement => store.add(statement.subject, statement.predicate, statement.object, statement.why))
     })
-    Object.defineProperty(store, 'fetcher', { value: { load: vi.fn().mockResolvedValue(undefined) } })
+    Object.defineProperty(store, 'fetcher', {
+      value: {
+        load: vi.fn().mockResolvedValue(undefined),
+        webOperation: vi.fn().mockResolvedValue({
+          responseText: '@prefix schema: <https://schema.org/> . <https://pod.example/quiz/index.ttl#this> schema:name "Before" .'
+        })
+      }
+    })
     Object.defineProperty(store, 'updater', { value: { update } })
 
     const api = createQuestionnaireDataApi(store as unknown as LiveStore)
-    await api.updateTitleWithLdoSnapshot(
-      resource,
-      '@prefix schema: <https://schema.org/> . <https://pod.example/quiz/index.ttl#this> schema:name "Before" .',
-      'After'
-    )
+    await api.updateTitleWithLdoSnapshot(resource, 'After')
 
     expect(update).toHaveBeenCalledOnce()
     expect(store.any(resource, sym('https://schema.org/name'), undefined, document)?.value).toBe('After')

@@ -13,8 +13,11 @@ first module is the questionnaire module under
   `solid-logic` `LiveStore` and rdflib updater for Pod reads and writes.
 - `shapes/` contains the first typed shape contract. LDO is being evaluated as
   a typed data abstraction, not as a replacement for the shared SolidOS store.
-- `display/` is the learner-facing take/read surface.
-- `entry/` is the author-facing create/edit surface.
+- `display/` is the generic learner-facing display surface.
+- `entry/` is the generic author-facing entry surface.
+- `create/` and `take/` will contain the parallel authoring and learner card
+  families. The public display/entry names stay generic so the module can be
+  reused outside questionnaire-pane.
 
 The initial experiment is intentionally small: load a questionnaire from a
 Pod, expose typed section/question summaries, update the title through the

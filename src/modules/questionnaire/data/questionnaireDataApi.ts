@@ -1,6 +1,4 @@
-import { commitTransaction, startTransaction, transactionChanges } from '@ldo/ldo'
-import { Namespace, type LiveStore, literal, st, sym, blankNode, type NamedNode } from 'rdflib'
-import type { Term } from '@rdfjs/types'
+import { Namespace, type LiveStore, literal, st, type NamedNode } from 'rdflib'
 import {
   questionnaireShape,
   type QuestionnaireDocument,
@@ -8,45 +6,14 @@ import {
   type QuestionnaireSection
 } from '../shapes/questionnaireShape'
 import { readQuestionnaireWithLdo } from './ldoQuestionnaireAdapter'
+import { createSolidStoreLdoAdapter } from '../../../adapter/solidStoreLdoAdapter'
+import { questionnaireShapeType } from '../shapes/questionnaireLdo'
 export { readQuestionnaireWithLdo }
 
 const rdf = Namespace('http://www.w3.org/1999/02/22-rdf-syntax-ns#')
 const schema = Namespace('https://schema.org/')
 const disco = Namespace('http://rdf-vocabulary.ddialliance.org/discovery#')
 const quiz = Namespace('https://sharonstrats.github.io/solidnext-vocab/vocab/quiz#')
-
-type RdflibSubject = Parameters<typeof st>[0]
-type RdflibPredicate = Parameters<typeof st>[1]
-type RdflibObject = Parameters<typeof st>[2]
-
-function toRdflibTerm (term: Term): RdflibSubject | RdflibPredicate | RdflibObject {
-  if (term.termType === 'NamedNode') return sym(term.value)
-  if (term.termType === 'BlankNode') return blankNode(term.value)
-  if (term.termType === 'Literal') {
-    return literal(term.value, term.language || sym(term.datatype.value))
-  }
-  throw new Error(`Unsupported LDO RDF term: ${term.termType}`)
-}
-
-function toRdflibSubject (term: Term): RdflibSubject {
-  const converted = toRdflibTerm(term)
-  if (converted.termType === 'NamedNode' || converted.termType === 'BlankNode') {
-    return converted as RdflibSubject
-  }
-  throw new Error(`Unsupported LDO RDF subject: ${term.termType}`)
-}
-
-function toRdflibPredicate (term: Term): RdflibPredicate {
-  const converted = toRdflibTerm(term)
-  if (converted.termType === 'NamedNode') {
-    return converted as RdflibPredicate
-  }
-  throw new Error(`Unsupported LDO RDF predicate: ${term.termType}`)
-}
-
-function toRdflibObject (term: Term): RdflibObject {
-  return toRdflibTerm(term) as RdflibObject
-}
 
 function questionFromStore (store: LiveStore, question: NamedNode): QuestionnaireQuestion {
   return {
@@ -95,26 +62,13 @@ export function createQuestionnaireDataApi (store: LiveStore) {
 
   async function updateTitleWithLdoSnapshot (
     resource: NamedNode,
-    turtle: string,
     title: string
   ): Promise<void> {
-    if (!store.fetcher || !store.updater) throw new Error('The Solid store cannot update this resource.')
-    await store.fetcher.load(resource.doc())
-
-    const questionnaire = await readQuestionnaireWithLdo(turtle, resource.uri)
-    startTransaction(questionnaire)
-    questionnaire.title = title
-    const changes = transactionChanges(questionnaire)
-    commitTransaction(questionnaire)
-
-    const document = resource.doc()
-    const removed = Array.from(changes.removed ?? [], quad =>
-      st(toRdflibSubject(quad.subject), toRdflibPredicate(quad.predicate), toRdflibObject(quad.object), document)
-    )
-    const added = Array.from(changes.added ?? [], quad =>
-      st(toRdflibSubject(quad.subject), toRdflibPredicate(quad.predicate), toRdflibObject(quad.object), document)
-    )
-    await store.updater.update(removed, added)
+    const adapter = createSolidStoreLdoAdapter(store)
+    const snapshot = await adapter.read(resource.uri, questionnaireShapeType)
+    await adapter.commit(resource.uri, snapshot.object, object => {
+      object.title = title
+    })
   }
 
   return { read, updateTitle, updateTitleWithLdoSnapshot }
