@@ -1,5 +1,6 @@
 PREFIX schema: <https://schema.org/>
 PREFIX disco: <http://rdf-vocabulary.ddialliance.org/discovery#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 <QuestionnaireShape> {
   schema:name xsd:string ?
