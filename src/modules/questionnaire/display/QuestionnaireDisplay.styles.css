@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  color: var(--solid-ui-color-gray-900, #24212e);
+  font-family: var(--solid-ui-font-family, sans-serif);
+}
+
+:host article {
+  max-width: 768px;
+}
+
+:host section {
+  margin: 24px 0;
+}

@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  color: var(--solid-ui-color-gray-900, #24212e);
+  font-family: var(--solid-ui-font-family, sans-serif);
+}
+
+:host form {
+  display: grid;
+  max-width: 768px;
+  gap: 12px;
+}
+
+:host label {
+  display: grid;
+  gap: 6px;
+}

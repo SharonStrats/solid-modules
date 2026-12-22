@@ -1,0 +1,71 @@
+{
+  "name": "solid-modules",
+  "version": "0.1.0",
+  "description": "Reusable SolidOS learning modules",
+  "main": "dist/index.cjs.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && npm run typecheck && vite build",
+    "watch": "vite build --watch",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm run lint && npm run test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SolidOS/solid-modules.git"
+  },
+  "keywords": [
+    "solid",
+    "rdf",
+    "linked-data",
+    "learning",
+    "questionnaire"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@ldo/ldo": "^1.0.0-alpha.53",
+    "@lit/context": "^1.1.6",
+    "lit": "^3.3.3",
+    "rdflib": "2.4.2",
+    "solid-logic": "6.2.2-5",
+    "solid-ui": "5.1.2-7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.3",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.13.3",
+    "@typescript-eslint/parser": "^8.53.1",
+    "@vitest/coverage-v8": "^4.0.18",
+    "eslint": "^10.0.1",
+    "globals": "^17.1.0",
+    "happy-dom": "^21.0.4",
+    "solidos-toolkit": "dev",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.0.18",
+    "vitest-axe": "^0.1.0"
+  },
+  "solidosDependencies": [
+    "rdflib",
+    "solid-logic",
+    "solid-ui"
+  ],
+  "allowScripts": {
+    "fsevents@2.3.3": true
+  }
+}
